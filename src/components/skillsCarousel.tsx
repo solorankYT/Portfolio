@@ -3,7 +3,6 @@ import {
   FaPhp,
   FaDocker,
   FaAws,
-  FaGitAlt,
   FaGithub,
   FaLinux,
 } from "react-icons/fa";
@@ -17,15 +16,11 @@ import {
   SiTypescript,
   SiVuedotjs,
   SiOracle,
-  SiGithubactions,
   SiNextdotjs,
-  SiSupabase,
-  SiFirebase,
   SiExpress,
 } from "react-icons/si";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { Database, Server } from "lucide-react";
 
 type Level = "core" | "familiar";
 
