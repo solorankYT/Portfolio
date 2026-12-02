@@ -59,7 +59,7 @@ export default function Home() {
         </ScrollSection>
 
         <ScrollSection>
-          <section id="projects" tabIndex={-1} className={`${panel} mt-10`}>
+          <section id="projects" tabIndex={-1} className="container max-w-3xl mx-auto px-5 py-5 sm:px-8 sm:py-8 mt-10">
             <h2 className="text-2xl font-bold text-white mb-2 text-center">Projects</h2>
             <p className="text-gray-400 text-sm text-center mb-6">
               Client projects and capstone work for local organizations.

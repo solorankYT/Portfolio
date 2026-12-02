@@ -55,6 +55,45 @@ export const projects: Project[] = [
     live: "https://labada-one.vercel.app/",
   },
   {
+    id: "diamonds-and-studs",
+    title: "Diamonds and Studs — Fine Jewelry Store",
+    category: "client",
+    badges: ["Shopify", "Custom design"],
+    summary:
+      "A Shopify store for a fine jewelry brand. I set up the store, uploaded the product catalog, and built custom pages on top of the theme: a ring builder that updates a preview as shoppers pick the diamond shape, carat, setting, metal, and size, and a request form where customers upload a reference image for a custom piece.",
+    tags: ["Shopify", "Liquid", "JavaScript", "CSS"],
+    images: [
+      {
+        file: "diamonds-home.webp",
+        alt: "Diamonds and Studs homepage hero reading Fine Jewelry for Every Chapter",
+        width: 1600,
+        height: 784,
+        caption: "Homepage hero.",
+      },
+      {
+        file: "diamonds-design-picker.webp",
+        alt: "Choose what to design section with Engagement Ring, Eternity Band, and Stud Earrings cards",
+        width: 1600,
+        height: 789,
+        caption: "Picking what to design.",
+      },
+      {
+        file: "diamonds-ring-builder.webp",
+        alt: "Ring builder with diamond shape, carat, setting, metal, karat, and size options beside a preview of a round halo ring",
+        width: 1376,
+        height: 943,
+        caption: "Ring builder with a live preview and price.",
+      },
+      {
+        file: "diamonds-custom-request.webp",
+        alt: "Custom design request form with name, email, reference image upload, and idea description",
+        width: 1600,
+        height: 790,
+        caption: "Request form for a custom piece.",
+      },
+    ],
+  },
+  {
     id: "hotel-reservation",
     title: "Hotel Reservation and Billing System",
     category: "client",
