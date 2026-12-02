@@ -59,12 +59,14 @@
   --shift: 55%;
   --tilt: 7deg;
   --drop: 1.4rem;
-  --bleed: 2rem;
+  --bleed: 5rem;
   display: grid;
   margin-inline: calc(-1 * var(--bleed));
   padding: 0.75rem var(--bleed) 2.25rem;
   overflow-x: clip;
   overflow-clip-margin: 1rem;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
   touch-action: pan-y pinch-zoom;
 }
 
