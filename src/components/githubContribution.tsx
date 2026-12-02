@@ -5,9 +5,24 @@ import { getContributionDays } from "./githubContributionData";
 
 const profileUrl = "https://github.com/solorankYT";
 const contributionsUrl = "https://github-contributions-api.jogruber.de/v4/SolorankYT";
-const greenTheme: ThemeInput = {
-  dark: ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"],
+/** Empty days blend into the panel; busy days build up to the portfolio's yellow accent. */
+const accentTheme: ThemeInput = {
+  dark: ["#273142", "#5b4a12", "#8f7111", "#c99c0d", "#facc15"],
 };
+const BLOCK_MARGIN = 3;
+const MIN_BLOCK = 9;
+const MAX_BLOCK = 12;
+const WEEKS_IN_YEAR = 53;
+const numberFormat = new Intl.NumberFormat("en-US");
+
+/** Fit the calendar to the available width: the full year on wide screens, the most recent weeks on narrow ones. */
+function fitCalendar(width: number, data: Activity[]) {
+  const fullYearBlock = Math.floor((width - (WEEKS_IN_YEAR - 1) * BLOCK_MARGIN) / WEEKS_IN_YEAR);
+  if (fullYearBlock >= MIN_BLOCK) return { blockSize: Math.min(fullYearBlock, MAX_BLOCK), data };
+
+  const weeks = Math.max(1, Math.floor((width + BLOCK_MARGIN) / (MIN_BLOCK + BLOCK_MARGIN)) - 1);
+  return { blockSize: MIN_BLOCK, data: data.slice(-weeks * 7) };
+}
 
 type Calendar = typeof import("react-activity-calendar")["ActivityCalendar"];
 type CalendarState =
@@ -17,6 +32,15 @@ type CalendarState =
 export default function GitHubContribution() {
   const section = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<CalendarState>({ status: "loading" });
+  const [width, setWidth] = useState(0);
+
+  useEffect(() => {
+    const element = section.current;
+    if (!element || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.floor(entry.contentRect.width)));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const element = section.current;
@@ -57,34 +81,70 @@ export default function GitHubContribution() {
     };
   }, []);
 
+  const total = state.status === "ready" ? state.data.reduce((sum, day) => sum + day.count, 0) : 0;
+  const fitted = state.status === "ready" && width > 0 ? fitCalendar(width, state.data) : null;
+  const partial = fitted !== null && state.status === "ready" && fitted.data.length < state.data.length;
+
   return (
     <div ref={section} className="text-gray-300">
-      {state.status === "ready" ? (
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em] text-gray-400">
+        <p>
+          {state.status === "ready" ? (
+            <>
+              <span className="text-gray-100">{numberFormat.format(total)}</span> contributions in {state.year}
+            </>
+          ) : state.status === "loading" ? (
+            <span role="status">Loading contributions…</span>
+          ) : (
+            <span role="status">Contributions are unavailable right now</span>
+          )}
+        </p>
         <a
-          className="block bg-gray-900 p-4 sm:p-6 rounded-lg shadow-lg overflow-x-auto custom-scroll text-gray-100 hover:ring-1 hover:ring-gray-600 transition"
+          className="inline-flex min-h-11 items-center gap-1 normal-case tracking-normal text-gray-300 transition-colors hover:text-yellow-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400"
           href={profileUrl}
           target="_blank"
           rel="noopener noreferrer"
-          tabIndex={-1}
-          aria-hidden="true"
         >
-          <state.Calendar data={state.data} theme={greenTheme} colorScheme="dark" />
+          <span className="sr-only">View GitHub profile: </span>@solorankYT
+          <ArrowUpRight size={14} aria-hidden="true" />
+          <span className="sr-only"> (opens in a new tab)</span>
         </a>
-      ) : (
-        <p role="status">
-          {state.status === "loading" ? "Loading contributions…" : "The contribution calendar is temporarily unavailable."}
-        </p>
+      </div>
+
+      {state.status === "ready" && fitted && (
+        <>
+          <a
+            className="block font-mono text-gray-500"
+            href={profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={-1}
+            aria-hidden="true"
+          >
+            <state.Calendar
+              data={fitted.data}
+              theme={accentTheme}
+              colorScheme="dark"
+              blockSize={fitted.blockSize}
+              blockMargin={BLOCK_MARGIN}
+              blockRadius={2}
+              fontSize={11}
+              hideTotalCount
+              hideColorLegend
+            />
+          </a>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-gray-500">
+            <span>{partial ? "Recent months" : "\u00a0"}</span>
+            <span className="flex items-center gap-1.5" aria-hidden="true">
+              Less
+              {accentTheme.dark?.map((color) => (
+                <span key={color} className="h-2.5 w-2.5 rounded-[2px]" style={{ backgroundColor: color }} />
+              ))}
+              More
+            </span>
+          </div>
+        </>
       )}
-      <a
-        className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm text-yellow-400 underline underline-offset-4 hover:text-yellow-300"
-        href={profileUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        View GitHub profile
-        <ArrowUpRight size={16} aria-hidden="true" />
-        <span className="sr-only"> (opens in a new tab)</span>
-      </a>
     </div>
   );
 }
