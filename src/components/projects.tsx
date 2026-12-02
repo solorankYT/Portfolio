@@ -1,17 +1,30 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { projects, type Project, type ProjectCategory, type ProjectImage } from "./projectData";
 import "./projects.css";
 
 const categories = [
-  { id: "client", label: "Client Work" },
-  { id: "personal", label: "Personal Projects" },
+  { id: "client", label: "client work" },
+  { id: "personal", label: "personal" },
 ] as const;
+
+const MAX_CARD_TAGS = 3;
 
 function imageUrl(image: ProjectImage) {
   return `${import.meta.env.BASE_URL}projects/${image.file}`;
+}
+
+function pad(value: number) {
+  return String(value).padStart(2, "0");
+}
+
+/** Shortest signed distance from the active card, so the deck wraps around. */
+function offsetFrom(index: number, active: number, length: number) {
+  let offset = index - active;
+  if (offset > length / 2) offset -= length;
+  if (offset < -length / 2) offset += length;
+  return offset;
 }
 
 function ProjectArtwork({ image, decorative = false }: { image: ProjectImage; decorative?: boolean }) {
@@ -35,10 +48,30 @@ function ProjectTags({ tags }: { tags: string[] }) {
   );
 }
 
-function ProjectCard({ project, active }: { project: Project; active: boolean }) {
+function ExternalLinks({ project }: { project: Project }) {
+  const { live, source } = project;
+  return (
+    <>
+      {live && (
+        <a href={live} className="project-link project-link--primary" target="_blank" rel="noopener noreferrer">
+          Live site <ArrowUpRight size={15} aria-hidden="true" />
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      )}
+      {source && (
+        <a href={source} className="project-link" target="_blank" rel="noopener noreferrer">
+          Source <ArrowUpRight size={15} aria-hidden="true" />
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      )}
+    </>
+  );
+}
+
+function ProjectDialog({ project }: { project: Project }) {
   const dialogTitle = useRef<HTMLHeadingElement>(null);
   const [imageIndex, setImageIndex] = useState(0);
-  const { id, images, source, summary, tags, title } = project;
+  const { images, summary, tags, title } = project;
   const image = images[imageIndex];
 
   function changeImage(step: number) {
@@ -46,132 +79,182 @@ function ProjectCard({ project, active }: { project: Project; active: boolean })
   }
 
   return (
-    <Dialog.Root onOpenChange={(open) => { if (open) setImageIndex(0); }}>
+    <Dialog.Portal>
+      <Dialog.Overlay className="project-dialog-overlay" />
+      <Dialog.Content
+        className="project-dialog"
+        aria-modal="true"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          setImageIndex(0);
+          dialogTitle.current?.focus({ preventScroll: true });
+        }}
+      >
+        <header className="project-dialog-header">
+          <Dialog.Title className="project-dialog-title" ref={dialogTitle} tabIndex={-1}>
+            {title}
+          </Dialog.Title>
+          <Dialog.Close type="button" className="project-icon-button" aria-label="Close project details">
+            <X aria-hidden="true" size={21} />
+          </Dialog.Close>
+        </header>
+
+        <div className="project-dialog-body" role="region" aria-label="Project details" tabIndex={0}>
+          <figure className="project-gallery-image">
+            <ProjectArtwork image={image} />
+            <figcaption className="project-gallery-caption">
+              {image.caption && <span>{image.caption}</span>}
+              <a href={imageUrl(image)} target="_blank" rel="noopener noreferrer">
+                View full-size screenshot <ArrowUpRight size={14} aria-hidden="true" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </figcaption>
+          </figure>
+          {images.length > 1 && (
+            <div className="project-gallery-controls">
+              <button type="button" className="project-icon-button" aria-label="Previous screenshot" onClick={() => changeImage(-1)}>
+                <ArrowLeft size={17} aria-hidden="true" />
+              </button>
+              <span aria-live="polite">Image {imageIndex + 1} of {images.length}</span>
+              <button type="button" className="project-icon-button" aria-label="Next screenshot" onClick={() => changeImage(1)}>
+                <ArrowRight size={17} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+          <Dialog.Description className="project-dialog-summary">{summary}</Dialog.Description>
+          <ProjectTags tags={tags} />
+          <div className="project-actions">
+            <ExternalLinks project={project} />
+          </div>
+        </div>
+      </Dialog.Content>
+    </Dialog.Portal>
+  );
+}
+
+function ProjectCard({ project, active }: { project: Project; active: boolean }) {
+  const { id, images, badges = [], category, summary, tags, title } = project;
+  const extraTags = tags.length - MAX_CARD_TAGS;
+
+  return (
+    <Dialog.Root>
       <article className="project-card" aria-labelledby={`project-${id}-title`} aria-hidden={!active || undefined} inert={!active}>
+        <ul className="project-badges" role="list" aria-label="Highlights">
+          <li className="project-badge project-badge--solid">
+            <span aria-hidden="true">❬</span> {category === "client" ? "client project" : "personal build"} <span aria-hidden="true">❭</span>
+          </li>
+          {badges.map((badge) => (
+            <li key={badge} className={`project-badge${badge === "Live" ? " project-badge--live" : ""}`}>{badge}</li>
+          ))}
+        </ul>
+
         <div className="project-cover">
           <ProjectArtwork image={images[0]} decorative />
         </div>
+
         <h3 id={`project-${id}-title`}>{title}</h3>
         <p className="project-card-summary">{summary}</p>
-        <ProjectTags tags={tags} />
-        <span className="project-card-action" aria-hidden="true">View Project <ArrowRight size={16} /></span>
-        <Dialog.Trigger asChild>
-          <button type="button" className="project-card-trigger" aria-label={`View Project: ${title}`} />
-        </Dialog.Trigger>
+
+        <ul className="project-tags project-tags--compact" role="list" aria-label="Project technologies">
+          {tags.slice(0, MAX_CARD_TAGS).map((tag) => <li key={tag}>{tag}</li>)}
+          {extraTags > 0 && <li aria-label={`and ${extraTags} more`}>+{extraTags}</li>}
+        </ul>
+
+        <div className="project-actions">
+          <Dialog.Trigger asChild>
+            <button type="button" className="project-link project-link--details">
+              Details <ArrowRight size={15} aria-hidden="true" />
+              <span className="sr-only">: {title}</span>
+            </button>
+          </Dialog.Trigger>
+          <ExternalLinks project={project} />
+        </div>
       </article>
-
-      <Dialog.Portal>
-        <Dialog.Overlay className="project-dialog-overlay" />
-        <Dialog.Content
-          className="project-dialog"
-          aria-modal="true"
-          onOpenAutoFocus={(event) => {
-            event.preventDefault();
-            dialogTitle.current?.focus({ preventScroll: true });
-          }}
-        >
-          <header className="project-dialog-header">
-            <Dialog.Title className="project-dialog-title" ref={dialogTitle} tabIndex={-1}>
-              {title}
-            </Dialog.Title>
-            <Dialog.Close type="button" className="project-icon-button" aria-label="Close project details">
-              <X aria-hidden="true" size={21} />
-            </Dialog.Close>
-          </header>
-
-          <div
-            className="project-dialog-body"
-            role="region"
-            aria-label="Project details"
-            tabIndex={0}
-            onFocus={(event) => {
-              const control = event.target;
-              if (control === event.currentTarget) return;
-              requestAnimationFrame(() => {
-                if (document.activeElement === control) {
-                  control.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
-                }
-              });
-            }}
-          >
-            <figure className="project-gallery-image">
-              <ProjectArtwork image={image} />
-              <figcaption className="project-gallery-caption">
-                {image.caption && <span>{image.caption}</span>}
-                <a href={imageUrl(image)} target="_blank" rel="noopener noreferrer">
-                  View full-size screenshot <ArrowUpRight size={14} aria-hidden="true" />
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </figcaption>
-            </figure>
-            {images.length > 1 && (
-              <div className="project-gallery-controls">
-                <button type="button" className="project-icon-button" aria-label="Previous screenshot" onClick={() => changeImage(-1)}>
-                  <ArrowLeft size={17} aria-hidden="true" />
-                </button>
-                <span aria-live="polite">Image {imageIndex + 1} of {images.length}</span>
-                <button type="button" className="project-icon-button" aria-label="Next screenshot" onClick={() => changeImage(1)}>
-                  <ArrowRight size={17} aria-hidden="true" />
-                </button>
-              </div>
-            )}
-            <Dialog.Description className="project-dialog-summary">{summary}</Dialog.Description>
-            <ProjectTags tags={tags} />
-            {source && (
-              <a href={source} className="project-source-link">
-                Source code <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
-            )}
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
+      <ProjectDialog project={project} />
     </Dialog.Root>
   );
 }
 
-function ProjectsCarousel({ items }: { items: Project[] }) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [viewportRef, carousel] = useEmblaCarousel({
-    loop: true,
-    breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
-  });
+function ProjectDeck({ items }: { items: Project[] }) {
+  const [active, setActive] = useState(0);
+  const swipeStart = useRef<number | null>(null);
+  const count = items.length;
 
-  useEffect(() => {
-    if (!carousel) return;
-    const onSelect = () => setActiveIndex(carousel.selectedScrollSnap());
-    carousel.on("select", onSelect).on("reInit", onSelect);
-    return () => { carousel.off("select", onSelect).off("reInit", onSelect); };
-  }, [carousel]);
+  function go(step: number) {
+    setActive((index) => (index + step + count) % count);
+  }
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key === "ArrowLeft") { event.preventDefault(); go(-1); }
+    if (event.key === "ArrowRight") { event.preventDefault(); go(1); }
+  }
+
+  function onPointerDown(event: PointerEvent) {
+    if (event.pointerType !== "mouse") swipeStart.current = event.clientX;
+  }
+
+  function onPointerUp(event: PointerEvent) {
+    if (swipeStart.current === null) return;
+    const distance = event.clientX - swipeStart.current;
+    swipeStart.current = null;
+    if (Math.abs(distance) > 40) go(distance < 0 ? 1 : -1);
+  }
 
   return (
-    <div className="project-carousel" role="region" aria-label="Projects" aria-roledescription="carousel">
-      <div className="project-viewport" ref={viewportRef}>
-        <div className="project-slides">
-          {items.map((project, index) => (
-            <div className="project-slide" key={project.id}>
-              <ProjectCard project={project} active={index === activeIndex} />
+    <div className="project-carousel" role="region" aria-label="Projects" aria-roledescription="carousel" onKeyDown={onKeyDown}>
+      <div
+        className="project-deck"
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => { swipeStart.current = null; }}
+      >
+        {items.map((project, index) => {
+          const offset = offsetFrom(index, active, count);
+          const distance = Math.abs(offset);
+          const style = {
+            "--offset": offset,
+            "--distance": Math.min(distance, 2),
+            zIndex: 10 - distance,
+          } as CSSProperties;
+
+          return (
+            <div
+              key={project.id}
+              className="project-slot"
+              data-position={offset === 0 ? "active" : distance === 1 ? "side" : "hidden"}
+              style={style}
+              aria-roledescription="slide"
+              aria-label={`${index + 1} of ${count}`}
+            >
+              <ProjectCard project={project} active={offset === 0} />
+              {distance === 1 && (
+                <button
+                  type="button"
+                  className="project-slot-select"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  onClick={() => setActive(index)}
+                />
+              )}
             </div>
-          ))}
-        </div>
+          );
+        })}
       </div>
-      <button type="button" className="project-icon-button project-arrow project-arrow--previous" aria-label="Previous project" onClick={() => carousel?.scrollPrev()}>
-        <ArrowLeft size={17} aria-hidden="true" />
-      </button>
-      <button type="button" className="project-icon-button project-arrow project-arrow--next" aria-label="Next project" onClick={() => carousel?.scrollNext()}>
-        <ArrowRight size={17} aria-hidden="true" />
-      </button>
-      <div className="project-pagination" role="group" aria-label="Choose a project">
-        {items.map((project, index) => (
-          <button
-            type="button"
-            key={project.id}
-            aria-label={`Show ${project.title}`}
-            aria-pressed={index === activeIndex}
-            onClick={() => carousel?.scrollTo(index)}
-          >
-            <span aria-hidden="true" />
-          </button>
-        ))}
+
+      <div className="project-controls">
+        <button type="button" className="project-icon-button" aria-label="Previous project" onClick={() => go(-1)}>
+          <ArrowLeft size={17} aria-hidden="true" />
+        </button>
+        <p className="project-counter" aria-live="polite">
+          <span className="sr-only">Project </span>
+          <strong>{pad(active + 1)}</strong>
+          <span aria-hidden="true"> / </span>
+          <span className="sr-only"> of </span>
+          {pad(count)}
+        </p>
+        <button type="button" className="project-icon-button" aria-label="Next project" onClick={() => go(1)}>
+          <ArrowRight size={17} aria-hidden="true" />
+        </button>
       </div>
     </div>
   );
@@ -186,10 +269,11 @@ export default function Projects() {
         {categories.map(({ id, label }) => (
           <button type="button" key={id} aria-pressed={category === id} onClick={() => setCategory(id)}>
             {label}
+            <span className="project-category-count">{pad(projects.filter((project) => project.category === id).length)}</span>
           </button>
         ))}
       </div>
-      <ProjectsCarousel key={category} items={projects.filter((project) => project.category === category)} />
+      <ProjectDeck key={category} items={projects.filter((project) => project.category === category)} />
     </div>
   );
 }

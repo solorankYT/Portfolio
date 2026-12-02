@@ -16,6 +16,8 @@ export type Project = {
   tags: string[];
   images: [ProjectImage, ...ProjectImage[]];
   source?: string;
+  live?: string;
+  badges?: string[];
 };
 
 export const projects: Project[] = [
@@ -87,6 +89,39 @@ export const projects: Project[] = [
         height: 564,
       },
     ],
+  },
+  {
+    id: "labada",
+    title: "Labada — Laundry Shop Management",
+    category: "personal",
+    badges: ["Live", "Multi-branch"],
+    summary:
+      "A management system for laundry shops with more than one branch. Counter staff price orders by weight and add-ons, print claim stubs with a QR code, and move each load from washing to pickup on a board that texts customers when it is ready. Owners see sales, cash checks per shift, and an audit log across branches.",
+    tags: ["React", "Supabase", "PostgreSQL"],
+    images: [
+      {
+        file: "labada-orders.webp",
+        alt: "Labada order board with sample orders grouped into Received, Washing, Drying, Folding, and Ready for pickup",
+        width: 1280,
+        height: 800,
+        caption: "Today's orders, grouped by stage.",
+      },
+      {
+        file: "labada-new-order.webp",
+        alt: "Labada new order form with service, weight, add-ons, and an order summary for a sample customer",
+        width: 1280,
+        height: 800,
+        caption: "Taking a new order at the counter.",
+      },
+      {
+        file: "labada-dashboard.webp",
+        alt: "Labada admin dashboard with sample sales, cash checks per shift, recent activity, and branch totals",
+        width: 1440,
+        height: 1180,
+        caption: "Owner dashboard across two sample branches.",
+      },
+    ],
+    live: "https://labada-one.vercel.app/",
   },
   {
     id: "focusly",
