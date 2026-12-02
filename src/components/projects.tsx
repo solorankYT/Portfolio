@@ -175,13 +175,20 @@ function ProjectCard({ project, active }: { project: Project; active: boolean })
   );
 }
 
+/** Pixels a pointer must travel before a press becomes a drag (so clicks still work). */
+const DRAG_THRESHOLD = 6;
+
+type Drag = { pointerId: number; startX: number; step: number; dragging: boolean };
+
 function ProjectDeck({ items }: { items: Project[] }) {
   const [active, setActive] = useState(0);
-  const swipeStart = useRef<number | null>(null);
+  const [progress, setProgress] = useState(0);
+  const drag = useRef<Drag | null>(null);
+  const suppressClick = useRef(false);
   const count = items.length;
 
   function go(step: number) {
-    setActive((index) => (index + step + count) % count);
+    setActive((index) => (((index + step) % count) + count) % count);
   }
 
   function onKeyDown(event: KeyboardEvent) {
@@ -189,32 +196,67 @@ function ProjectDeck({ items }: { items: Project[] }) {
     if (event.key === "ArrowRight") { event.preventDefault(); go(1); }
   }
 
-  function onPointerDown(event: PointerEvent) {
-    if (event.pointerType !== "mouse") swipeStart.current = event.clientX;
+  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
+    suppressClick.current = false;
+    if (event.button !== 0 || count < 2) return;
+    const slot = event.currentTarget.querySelector<HTMLElement>(".project-slot");
+    // One card width of travel moves the deck by roughly two cards.
+    const step = Math.max((slot?.offsetWidth ?? 320) * 0.5, 120);
+    drag.current = { pointerId: event.pointerId, startX: event.clientX, step, dragging: false };
   }
 
-  function onPointerUp(event: PointerEvent) {
-    if (swipeStart.current === null) return;
-    const distance = event.clientX - swipeStart.current;
-    swipeStart.current = null;
-    if (Math.abs(distance) > 40) go(distance < 0 ? 1 : -1);
+  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
+    const current = drag.current;
+    if (!current || current.pointerId !== event.pointerId) return;
+    const dx = event.clientX - current.startX;
+    if (!current.dragging) {
+      if (Math.abs(dx) < DRAG_THRESHOLD) return;
+      current.dragging = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    setProgress(-dx / current.step);
+  }
+
+  function endDrag(event: PointerEvent<HTMLDivElement>, cancelled = false) {
+    const current = drag.current;
+    if (!current || current.pointerId !== event.pointerId) return;
+    drag.current = null;
+    if (!current.dragging) return;
+
+    suppressClick.current = true;
+    const moved = -(event.clientX - current.startX) / current.step;
+    let steps = Math.round(moved);
+    // A short, deliberate flick still moves one card.
+    if (steps === 0 && Math.abs(moved) > 0.12) steps = Math.sign(moved);
+    setProgress(0);
+    if (!cancelled && steps !== 0) go(steps);
   }
 
   return (
     <div className="project-carousel" role="region" aria-label="Projects" aria-roledescription="carousel" onKeyDown={onKeyDown}>
       <div
         className="project-deck"
+        data-dragging={progress !== 0 || undefined}
         onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => { swipeStart.current = null; }}
+        onPointerMove={onPointerMove}
+        onPointerUp={(event) => endDrag(event)}
+        onPointerCancel={(event) => endDrag(event, true)}
+        onDragStart={(event) => event.preventDefault()}
+        onClickCapture={(event) => {
+          if (!suppressClick.current) return;
+          suppressClick.current = false;
+          event.preventDefault();
+          event.stopPropagation();
+        }}
       >
         {items.map((project, index) => {
           const offset = offsetFrom(index, active, count);
           const distance = Math.abs(offset);
+          const position = Math.max(-2, Math.min(2, offset - progress));
           const style = {
-            "--offset": offset,
-            "--distance": Math.min(distance, 2),
-            zIndex: 10 - distance,
+            "--offset": position,
+            "--distance": Math.abs(position),
+            zIndex: 10 - Math.round(Math.abs(position) * 2),
           } as CSSProperties;
 
           return (

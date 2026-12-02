@@ -67,6 +67,7 @@
   overflow-clip-margin: 1rem;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  cursor: grab;
   touch-action: pan-y pinch-zoom;
 }
 
@@ -81,17 +82,24 @@
     rotate(calc(var(--offset) * var(--tilt)))
     scale(calc(1 - var(--distance) * 0.07));
   transform-origin: 50% 85%;
+  /* Fully visible up to one card away, fading out by two. */
+  opacity: clamp(0, calc(2 - var(--distance)), 1);
+  /* The front card is bright; neighbours dim as they move away. */
+  filter: brightness(calc(1 - min(var(--distance), 1) * 0.45)) saturate(calc(1 - min(var(--distance), 1) * 0.3));
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s, filter 0.4s;
 }
 
-.project-slot[data-position="side"] {
-  filter: brightness(0.55) saturate(0.7);
+.project-slot[data-position="hidden"] {
+  pointer-events: none;
 }
 
-.project-slot[data-position="hidden"] {
-  --offset: 0 !important;
-  opacity: 0;
-  pointer-events: none;
+.project-deck[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.project-deck[data-dragging] .project-slot {
+  transition: none;
 }
 
 .project-slot-select {
@@ -102,7 +110,7 @@
 }
 
 @media (hover: hover) {
-  .project-slot[data-position="side"]:hover {
+  .project-deck:not([data-dragging]) .project-slot[data-position="side"]:hover {
     filter: brightness(0.75) saturate(0.85);
   }
 }
