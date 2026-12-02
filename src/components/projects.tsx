@@ -1,7 +1,8 @@
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { projects, type Project, type ProjectCategory, type ProjectImage } from "./projectData";
+import { SHOW_PROJECT_EVENT } from "./projectEvents";
 import "./projects.css";
 
 const categories = [
@@ -180,8 +181,8 @@ const DRAG_THRESHOLD = 6;
 
 type Drag = { pointerId: number; startX: number; step: number; dragging: boolean };
 
-function ProjectDeck({ items }: { items: Project[] }) {
-  const [active, setActive] = useState(0);
+function ProjectDeck({ items, initialId }: { items: Project[]; initialId?: string }) {
+  const [active, setActive] = useState(() => Math.max(0, items.findIndex((project) => project.id === initialId)));
   const [progress, setProgress] = useState(0);
   const drag = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
@@ -304,18 +305,35 @@ function ProjectDeck({ items }: { items: Project[] }) {
 
 export default function Projects() {
   const [category, setCategory] = useState<ProjectCategory>("client");
+  const [request, setRequest] = useState<{ id: string; key: number } | null>(null);
+
+  useEffect(() => {
+    const onShow = (event: Event) => {
+      const project = projects.find(({ id }) => id === (event as CustomEvent<string>).detail);
+      if (!project) return;
+      setCategory(project.category);
+      setRequest((previous) => ({ id: project.id, key: (previous?.key ?? 0) + 1 }));
+      document.getElementById("projects")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    window.addEventListener(SHOW_PROJECT_EVENT, onShow);
+    return () => window.removeEventListener(SHOW_PROJECT_EVENT, onShow);
+  }, []);
 
   return (
     <div className="portfolio-projects">
       <div className="project-category" role="group" aria-label="Project category">
         {categories.map(({ id, label }) => (
-          <button type="button" key={id} aria-pressed={category === id} onClick={() => setCategory(id)}>
+          <button type="button" key={id} aria-pressed={category === id} onClick={() => { setCategory(id); setRequest(null); }}>
             {label}
             <span className="project-category-count">{pad(projects.filter((project) => project.category === id).length)}</span>
           </button>
         ))}
       </div>
-      <ProjectDeck key={category} items={projects.filter((project) => project.category === category)} />
+      <ProjectDeck
+        key={`${category}-${request?.key ?? 0}`}
+        items={projects.filter((project) => project.category === category)}
+        initialId={request?.id}
+      />
     </div>
   );
 }
