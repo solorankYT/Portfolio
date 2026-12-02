@@ -18,9 +18,13 @@ import {
   SiOracle,
   SiNextdotjs,
   SiExpress,
+  SiShopify,
+  SiDynatrace,
+  SiSplunk,
 } from "react-icons/si";
+import { Database, Droplet, Ticket } from "lucide-react";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useState } from "react";
 import { projects } from "./projectData";
 
 type Level = "core" | "familiar";
@@ -59,7 +63,16 @@ const groups: SkillGroup[] = [
       { icon: <SiLaravel />, name: "Laravel", color: "text-red-500", level: "core", matches: ["Laravel"] },
       { icon: <SiMysql />, name: "MySQL", color: "text-sky-400", level: "core", matches: ["MySQL"] },
       { icon: <SiExpress />, name: "Express.js", color: "text-gray-300", level: "core", matches: ["Express", "Express.js"] },
+      { icon: <Database />, name: "MSSQL", color: "text-rose-400", level: "core", matches: ["MSSQL", "SQL Server"] },
       { icon: <SiOracle />, name: "Oracle SQL", color: "text-red-600", level: "familiar", matches: ["Oracle SQL"] },
+    ],
+  },
+  {
+    id: "ecommerce",
+    title: "E-commerce",
+    skills: [
+      { icon: <SiShopify />, name: "Shopify", color: "text-lime-500", level: "core", matches: ["Shopify"] },
+      { icon: <Droplet />, name: "Liquid", color: "text-emerald-400", level: "core", matches: ["Liquid"] },
     ],
   },
   {
@@ -72,7 +85,21 @@ const groups: SkillGroup[] = [
       { icon: <FaAws />, name: "AWS", color: "text-orange-400", level: "familiar", matches: ["AWS"] },
     ],
   },
+  {
+    id: "monitoring",
+    title: "Monitoring & ITSM",
+    skills: [
+      { icon: <SiDynatrace />, name: "Dynatrace", color: "text-sky-400", level: "core" },
+      { icon: <SiSplunk />, name: "Splunk", color: "text-lime-400", level: "core" },
+      { icon: <Ticket />, name: "ServiceNow", color: "text-emerald-400", level: "core" },
+    ],
+  },
 ];
+
+const familiarCount = groups.reduce(
+  (total, group) => total + group.skills.filter((skill) => skill.level === "familiar").length,
+  0,
+);
 
 const normalize = (tag: string) => tag.toLowerCase().replace(/\s+\d+(\.\d+)*$/, "").trim();
 
@@ -84,24 +111,17 @@ function projectCount(skill: Skill) {
 
 const mono = "font-mono";
 
-const listVariants = { hidden: {}, show: { transition: { staggerChildren: 0.035 } } };
-const itemVariants = {
-  hidden: { opacity: 0, y: 8 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] as const } },
-};
-
 function SkillChip({ skill }: { skill: Skill }) {
   const count = projectCount(skill);
   const core = skill.level === "core";
   const usage = count > 0 ? `used in ${count} project${count === 1 ? "" : "s"}` : "";
 
   return (
-    <motion.li
-      variants={itemVariants}
+    <li
       title={[skill.name, core ? "core stack" : "familiar", usage].filter(Boolean).join(" · ")}
       className={`
         group inline-flex min-h-11 items-center gap-2.5 rounded-lg border px-3 py-2
-        transition-colors duration-200 select-none
+        transition-colors duration-200 select-none motion-safe:animate-[skill-in_0.3s_ease-out_both]
         ${core
           ? "border-gray-600 bg-gray-900 hover:border-gray-400"
           : "border-dashed border-gray-700 bg-transparent hover:border-gray-500"}
@@ -124,12 +144,11 @@ function SkillChip({ skill }: { skill: Skill }) {
       <span className="sr-only">
         , {core ? "core skill" : "familiar"}{usage && `, ${usage}`}
       </span>
-    </motion.li>
+    </li>
   );
 }
 
-function SkillRow({ group, index }: { group: SkillGroup; index: number }) {
-  const reducedMotion = useReducedMotion();
+function SkillRow({ group, index, showAll }: { group: SkillGroup; index: number; showAll: boolean }) {
   const titleId = `skills-${group.id}`;
   const core = group.skills.filter((skill) => skill.level === "core");
   const familiar = group.skills.filter((skill) => skill.level === "familiar");
@@ -140,21 +159,16 @@ function SkillRow({ group, index }: { group: SkillGroup; index: number }) {
         <span className="text-gray-500" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
         {group.title}
       </h3>
-      <motion.ul
-        role="list"
-        variants={listVariants}
-        initial={reducedMotion ? false : "hidden"}
-        whileInView="show"
-        viewport={{ once: true, amount: 0.3 }}
-        className="flex flex-wrap gap-2"
-      >
-        {[...core, ...familiar].map((skill) => <SkillChip key={skill.name} skill={skill} />)}
-      </motion.ul>
+      <ul role="list" className="flex flex-wrap gap-2">
+        {(showAll ? [...core, ...familiar] : core).map((skill) => <SkillChip key={skill.name} skill={skill} />)}
+      </ul>
     </section>
   );
 }
 
 export default function SkillsSection() {
+  const [showAll, setShowAll] = useState(false);
+
   return (
     <div className="w-full">
       <ul
@@ -165,16 +179,30 @@ export default function SkillsSection() {
         <li className="flex items-center gap-2">
           <span aria-hidden="true" className="h-3 w-3 rounded-[3px] border border-gray-500 bg-gray-900" /> Core stack
         </li>
-        <li className="flex items-center gap-2">
-          <span aria-hidden="true" className="h-3 w-3 rounded-[3px] border border-dashed border-gray-600" /> Familiar
-        </li>
+        {showAll && (
+          <li className="flex items-center gap-2">
+            <span aria-hidden="true" className="h-3 w-3 rounded-[3px] border border-dashed border-gray-600" /> Familiar
+          </li>
+        )}
         <li className="flex items-center gap-2">
           <span aria-hidden="true" className="rounded bg-gray-800 px-1.5 py-0.5 text-[10px] normal-case tracking-normal">×n</span> Projects using it
         </li>
       </ul>
 
-      <div className="space-y-5">
-        {groups.map((group, index) => <SkillRow key={group.id} group={group} index={index} />)}
+      <div id="skill-groups" className="space-y-5">
+        {groups.map((group, index) => <SkillRow key={group.id} group={group} index={index} showAll={showAll} />)}
+      </div>
+
+      <div className="mt-6 flex justify-center border-t border-gray-700/70 pt-5">
+        <button
+          type="button"
+          aria-expanded={showAll}
+          aria-controls="skill-groups"
+          onClick={() => setShowAll((value) => !value)}
+          className={`${mono} inline-flex min-h-11 items-center gap-2 rounded-full border border-gray-600 px-5 text-xs uppercase tracking-[0.12em] text-gray-200 transition-colors hover:border-white hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400`}
+        >
+          {showAll ? "Core stack only" : <>See all skills <span className="text-gray-500">+{familiarCount}</span></>}
+        </button>
       </div>
     </div>
   );
