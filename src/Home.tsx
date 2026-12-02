@@ -84,7 +84,7 @@ export default function Home() {
 
         <ScrollSection>
           <section id="contributions" tabIndex={-1} className={`${panel} mt-10`}>
-            <h2 className="text-2xl font-bold text-gray-200 mb-6 text-center">GitHub Contributions</h2>
+            <h2 className="text-2xl font-bold text-white mb-6 text-center">GitHub Contributions</h2>
             <GitHubContribution />
           </section>
         </ScrollSection>
