@@ -6,6 +6,14 @@ export type ProjectImage = {
   caption?: string;
 };
 
+/** A character from the project, shown on its card and beside its live link. */
+export type ProjectMascot = {
+  /** Small, still pose for the live link. */
+  icon: string;
+  /** Larger pose for the card cover. */
+  cover: string;
+};
+
 export type ProjectCategory = "client" | "personal";
 
 export type Project = {
@@ -18,6 +26,7 @@ export type Project = {
   source?: string;
   live?: string;
   badges?: string[];
+  mascot?: ProjectMascot;
 };
 
 export const projects: Project[] = [
@@ -249,6 +258,9 @@ export const projects: Project[] = [
         caption: "Draft transfer between two demo accounts.",
       },
     ],
+    live: "https://www.salapi.site/",
+    badges: ["Live"],
+    mascot: { icon: "salapi-barya.webp", cover: "salapi-barya-wave.webp" },
   },
   {
     id: "laundry-pos",

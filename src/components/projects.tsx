@@ -6,18 +6,18 @@ import { SHOW_PROJECT_EVENT } from "./projectEvents";
 import "./projects.css";
 
 const categories = [
-  { id: "client", label: "client work" },
-  { id: "personal", label: "personal" },
+  { id: "client", label: "Client work" },
+  { id: "personal", label: "Personal" },
 ] as const;
 
 const MAX_CARD_TAGS = 3;
 
-function imageUrl(image: ProjectImage) {
-  return `${import.meta.env.BASE_URL}projects/${image.file}`;
+function assetUrl(file: string) {
+  return `${import.meta.env.BASE_URL}projects/${file}`;
 }
 
-function pad(value: number) {
-  return String(value).padStart(2, "0");
+function isPhone(image: ProjectImage) {
+  return image.height > image.width * 1.6;
 }
 
 /** Shortest signed distance from the active card, so the deck wraps around. */
@@ -31,7 +31,7 @@ function offsetFrom(index: number, active: number, length: number) {
 function ProjectArtwork({ image, decorative = false }: { image: ProjectImage; decorative?: boolean }) {
   return (
     <img
-      src={imageUrl(image)}
+      src={assetUrl(image.file)}
       alt={decorative ? "" : image.alt}
       width={image.width}
       height={image.height}
@@ -50,11 +50,12 @@ function ProjectTags({ tags }: { tags: string[] }) {
 }
 
 function ExternalLinks({ project }: { project: Project }) {
-  const { live, source } = project;
+  const { live, mascot, source } = project;
   return (
     <>
       {live && (
         <a href={live} className="project-link project-link--primary" target="_blank" rel="noopener noreferrer">
+          {mascot && <img src={assetUrl(mascot.icon)} alt="" width={160} height={89} className="project-link-mascot" />}
           Live site <ArrowUpRight size={15} aria-hidden="true" />
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
@@ -101,11 +102,11 @@ function ProjectDialog({ project }: { project: Project }) {
         </header>
 
         <div className="project-dialog-body" role="region" aria-label="Project details" tabIndex={0}>
-          <figure className="project-gallery-image">
+          <figure className="project-gallery-image" data-phone={isPhone(image) || undefined}>
             <ProjectArtwork image={image} />
             <figcaption className="project-gallery-caption">
               {image.caption && <span>{image.caption}</span>}
-              <a href={imageUrl(image)} target="_blank" rel="noopener noreferrer">
+              <a href={assetUrl(image.file)} target="_blank" rel="noopener noreferrer">
                 View full-size screenshot <ArrowUpRight size={14} aria-hidden="true" />
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
@@ -134,7 +135,7 @@ function ProjectDialog({ project }: { project: Project }) {
 }
 
 function ProjectCard({ project, active }: { project: Project; active: boolean }) {
-  const { id, images, badges = [], category, summary, tags, title } = project;
+  const { id, images, badges = [], category, mascot, summary, tags, title } = project;
   const extraTags = tags.length - MAX_CARD_TAGS;
 
   return (
@@ -142,15 +143,16 @@ function ProjectCard({ project, active }: { project: Project; active: boolean })
       <article className="project-card" aria-labelledby={`project-${id}-title`} aria-hidden={!active || undefined} inert={!active}>
         <ul className="project-badges" role="list" aria-label="Highlights">
           <li className="project-badge project-badge--solid">
-            <span aria-hidden="true">❬</span> {category === "client" ? "client project" : "personal build"} <span aria-hidden="true">❭</span>
+            {category === "client" ? "Client project" : "Personal project"}
           </li>
           {badges.map((badge) => (
             <li key={badge} className={`project-badge${badge === "Live" ? " project-badge--live" : ""}`}>{badge}</li>
           ))}
         </ul>
 
-        <div className="project-cover">
+        <div className="project-cover" data-phone={isPhone(images[0]) || undefined}>
           <ProjectArtwork image={images[0]} decorative />
+          {mascot && <img src={assetUrl(mascot.cover)} alt="" width={420} height={261} className="project-cover-mascot" loading="lazy" />}
         </div>
 
         <h3 id={`project-${id}-title`}>{title}</h3>
@@ -290,10 +292,10 @@ function ProjectDeck({ items, initialId }: { items: Project[]; initialId?: strin
         </button>
         <p className="project-counter" aria-live="polite">
           <span className="sr-only">Project </span>
-          <strong>{pad(active + 1)}</strong>
+          <strong>{active + 1}</strong>
           <span aria-hidden="true"> / </span>
           <span className="sr-only"> of </span>
-          {pad(count)}
+          {count}
         </p>
         <button type="button" className="project-icon-button" aria-label="Next project" onClick={() => go(1)}>
           <ArrowRight size={17} aria-hidden="true" />
@@ -325,7 +327,7 @@ export default function Projects() {
         {categories.map(({ id, label }) => (
           <button type="button" key={id} aria-pressed={category === id} onClick={() => { setCategory(id); setRequest(null); }}>
             {label}
-            <span className="project-category-count">{pad(projects.filter((project) => project.category === id).length)}</span>
+            <span className="project-category-count">{projects.filter((project) => project.category === id).length}</span>
           </button>
         ))}
       </div>

@@ -1,20 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { FaGithub, FaLinkedin } from "react-icons/fa";
-import { CgMail } from "react-icons/cg";
+import { socialLinks } from "./socialLinks";
 
 const sections = [
   { id: "home", label: "Home" },
-  { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
   { id: "experience", label: "Experience" },
+  { id: "skills", label: "Skills" },
   { id: "certificates", label: "Certificates" },
-  { id: "contributions", label: "Contribution" },
-];
-
-const socialLinks = [
-  { label: "GitHub", href: "https://github.com/solorankYT", icon: FaGithub },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/markfuna/", icon: FaLinkedin },
-  { label: "Email", href: "mailto:markfuna6@gmail.com", icon: CgMail },
+  { id: "contributions", label: "GitHub activity" },
+  { id: "contact", label: "Contact" },
 ];
 
 function SocialLinks({ mobile = false }: { mobile?: boolean }) {
@@ -24,7 +18,7 @@ function SocialLinks({ mobile = false }: { mobile?: boolean }) {
         <li key={label}>
           <a
             href={href}
-            className={`flex items-center gap-2 text-gray-400 transition-colors hover:text-yellow-400 ${mobile ? "min-h-10 text-sm" : "text-xs"}`}
+            className={`flex items-center gap-2 text-gray-400 transition-colors hover:text-yellow-400 ${mobile ? "min-h-11 text-base" : "text-sm"}`}
           >
             <Icon aria-hidden="true" className="text-sm" />
             {label}
@@ -103,7 +97,7 @@ export default function SideNav({ isPortfolio }: { isPortfolio: boolean }) {
           }
         }}
       >
-        <a href={`${prefix}#home`} onClick={() => setMenuOpen(false)} className="text-white font-bold text-sm">
+        <a href={`${prefix}#home`} onClick={() => setMenuOpen(false)} className="inline-flex min-h-11 items-center text-white font-bold text-base">
           Mark Funa
         </a>
         <button
@@ -139,7 +133,7 @@ export default function SideNav({ isPortfolio }: { isPortfolio: boolean }) {
                     href={`${prefix}#${id}`}
                     aria-current={isActive ? "location" : undefined}
                     onClick={() => setMenuOpen(false)}
-                    className={`flex min-h-10 items-center text-sm font-medium transition-colors duration-200
+                    className={`flex min-h-11 items-center text-base font-medium transition-colors duration-200
                       ${isActive ? "text-yellow-400" : "text-gray-400 hover:text-white"}`}
                   >
                     {label}

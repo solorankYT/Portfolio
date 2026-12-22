@@ -24,8 +24,6 @@ import {
 } from "react-icons/si";
 import { Database, Droplet, Ticket } from "lucide-react";
 
-import { useState } from "react";
-
 type Skill = {
   icon: React.ReactNode;
   name: string;
@@ -34,9 +32,6 @@ type Skill = {
 };
 
 type SkillGroup = { id: string; title: string; skills: Skill[] };
-
-/** Groups shown before "See all skills" is pressed. */
-const VISIBLE_GROUPS = 2;
 
 const groups: SkillGroup[] = [
   {
@@ -93,59 +88,24 @@ const groups: SkillGroup[] = [
   },
 ];
 
-const mono = "font-mono";
-
-function SkillChip({ skill }: { skill: Skill }) {
-  return (
-    <li className="inline-flex min-h-11 items-center gap-2.5 rounded-lg border border-gray-600 bg-gray-900 px-3 py-2 transition-colors duration-200 select-none hover:border-gray-400 motion-safe:animate-[skill-in_0.3s_ease-out_both]">
-      <span aria-hidden="true" className={`text-lg leading-none ${skill.color}`}>
-        {skill.icon}
-      </span>
-      <span className="text-sm font-medium text-gray-100">{skill.name}</span>
-    </li>
-  );
-}
-
-function SkillRow({ group, index }: { group: SkillGroup; index: number }) {
-  const titleId = `skills-${group.id}`;
-
-  return (
-    <section
-      aria-labelledby={titleId}
-      className="grid gap-3 border-t border-gray-700/70 pt-5 first:border-t-0 first:pt-0 sm:grid-cols-[9.5rem_1fr] sm:gap-6 motion-safe:animate-[skill-in_0.3s_ease-out_both]"
-    >
-      <h3 id={titleId} className={`${mono} flex items-baseline gap-2 text-xs uppercase tracking-[0.14em] text-gray-300`}>
-        <span className="text-gray-500" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-        {group.title}
-      </h3>
-      <ul role="list" className="flex flex-wrap gap-2">
-        {group.skills.map((skill) => <SkillChip key={skill.name} skill={skill} />)}
-      </ul>
-    </section>
-  );
-}
-
 export default function SkillsSection() {
-  const [showAll, setShowAll] = useState(false);
-  const visible = showAll ? groups : groups.slice(0, VISIBLE_GROUPS);
-
   return (
-    <div className="w-full">
-      <div id="skill-groups" className="space-y-5">
-        {visible.map((group, index) => <SkillRow key={group.id} group={group} index={index} />)}
-      </div>
-
-      <div className="mt-6 flex justify-center border-t border-gray-700/70 pt-5">
-        <button
-          type="button"
-          aria-expanded={showAll}
-          aria-controls="skill-groups"
-          onClick={() => setShowAll((value) => !value)}
-          className={`${mono} inline-flex min-h-11 items-center gap-2 rounded-full border border-gray-600 px-5 text-xs uppercase tracking-[0.12em] text-gray-200 transition-colors hover:border-white hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400`}
-        >
-          {showAll ? "Show less" : "See all skills"}
-        </button>
-      </div>
-    </div>
+    <dl>
+      {groups.map(({ id, title, skills }) => (
+        <div key={id} className="grid gap-x-10 gap-y-3 border-t border-gray-800 py-5 first:border-t-0 first:pt-0 lg:grid-cols-[11rem_minmax(0,1fr)]">
+          <dt className="text-lg text-gray-400">{title}</dt>
+          <dd>
+            <ul role="list" className="flex flex-wrap gap-x-7 gap-y-3">
+              {skills.map(({ icon, name, color }) => (
+                <li key={name} className="inline-flex items-center gap-2.5 text-lg font-medium text-gray-100">
+                  <span aria-hidden="true" className={`text-xl leading-none ${color}`}>{icon}</span>
+                  {name}
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }

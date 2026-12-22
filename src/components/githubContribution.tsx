@@ -87,7 +87,7 @@ export default function GitHubContribution() {
 
   return (
     <div ref={section} className="text-gray-300">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em] text-gray-400">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-lg text-gray-400">
         <p>
           {state.status === "ready" ? (
             <>
@@ -100,7 +100,7 @@ export default function GitHubContribution() {
           )}
         </p>
         <a
-          className="inline-flex min-h-11 items-center gap-1 normal-case tracking-normal text-gray-300 transition-colors hover:text-yellow-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400"
+          className="inline-flex min-h-11 items-center gap-1 text-gray-200 transition-colors hover:text-yellow-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400"
           href={profileUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -114,7 +114,7 @@ export default function GitHubContribution() {
       {state.status === "ready" && fitted && (
         <>
           <a
-            className="block font-mono text-gray-500"
+            className="block text-gray-400"
             href={profileUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -128,12 +128,12 @@ export default function GitHubContribution() {
               blockSize={fitted.blockSize}
               blockMargin={BLOCK_MARGIN}
               blockRadius={2}
-              fontSize={11}
+              fontSize={13}
               hideTotalCount
               hideColorLegend
             />
           </a>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-gray-500">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-gray-400">
             <span>{partial ? "Recent months" : "\u00a0"}</span>
             <span className="flex items-center gap-1.5" aria-hidden="true">
               Less

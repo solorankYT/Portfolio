@@ -1,4 +1,4 @@
-import { Award, ExternalLink } from "lucide-react";
+import { ArrowUpRight, Award } from "lucide-react";
 
 const certificates = [
   {
@@ -17,51 +17,29 @@ const certificates = [
   },
 ];
 
-const cardClassName = "flex h-full flex-col gap-3 rounded-xl border border-gray-700 bg-gray-900 p-4";
-
 export default function Certificate() {
   return (
-    <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" role="list">
-      {certificates.map(({ title, link }) => {
-        const content = (
-          <>
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-start gap-2">
-                <Award className="mt-0.5 h-4 w-4 shrink-0 text-yellow-400" aria-hidden="true" />
-                <p className="text-sm font-medium leading-snug text-white">{title}</p>
-              </div>
-              {link && (
-                <ExternalLink className="h-4 w-4 shrink-0 text-gray-500 transition-colors group-hover:text-yellow-400" aria-hidden="true" />
-              )}
-            </div>
-
-            <div className="flex items-center justify-between pl-6">
-              <span className="truncate text-xs text-gray-400">Oracle</span>
-              <time dateTime="2026" className="inline-flex shrink-0 items-center rounded-full border border-gray-700 px-2 py-0 text-[10px] font-medium text-gray-400">
-                2026
-              </time>
-            </div>
-          </>
-        );
-
-        return (
-          <li key={title}>
-            {link ? (
+    <ul className="grid gap-x-10 gap-y-7 sm:grid-cols-2" role="list">
+      {certificates.map(({ title, link }) => (
+        <li key={title} className="flex gap-3.5">
+          <Award className="mt-0.5 h-6 w-6 shrink-0 text-yellow-400" aria-hidden="true" />
+          <div>
+            <h3 className="text-lg font-semibold leading-snug text-white">{title}</h3>
+            <p className="mt-0.5 text-gray-400">Oracle, <time dateTime="2026">2026</time></p>
+            {link && (
               <a
-                className={`${cardClassName} group transition-all duration-300 hover:-translate-y-1 hover:border-yellow-500/50 hover:shadow-lg hover:shadow-yellow-500/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-400`}
+                className="inline-flex min-h-11 items-center gap-1 font-medium text-yellow-400 underline decoration-yellow-400/40 underline-offset-4 transition-colors hover:decoration-yellow-400"
                 href={link}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {content}
-                <span className="sr-only"> (opens in a new tab)</span>
+                Verify<span className="sr-only"> {title} (opens in a new tab)</span>
+                <ArrowUpRight size={16} aria-hidden="true" />
               </a>
-            ) : (
-              <div className={cardClassName}>{content}</div>
             )}
-          </li>
-        );
-      })}
+          </div>
+        </li>
+      ))}
     </ul>
   );
 }
