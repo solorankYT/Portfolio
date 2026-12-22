@@ -5,8 +5,7 @@
   --project-border: var(--color-gray-700, #364153);
   --project-muted: var(--color-gray-400, #99a1af);
   --project-accent: var(--color-yellow-400, #fdc700);
-  --project-card: #0e0e10;
-  --project-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+  --project-card: #1a2436;
   color: #fff;
 }
 
@@ -27,10 +26,8 @@
   border-radius: 999px;
   color: var(--project-muted);
   cursor: pointer;
-  font-family: var(--project-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.95rem;
+  font-weight: 600;
   transition: color 0.2s, border-color 0.2s, background-color 0.2s;
 }
 
@@ -73,7 +70,7 @@
 
 .project-slot {
   position: relative;
-  width: min(100%, 23rem);
+  width: min(100%, 25rem);
   grid-area: 1 / 1;
   justify-self: center;
   transform:
@@ -162,17 +159,14 @@
   border: 1px solid rgb(255 255 255 / 18%);
   border-radius: 999px;
   color: var(--color-gray-300, #d1d5dc);
-  font-family: var(--project-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 500;
 }
 
 .project-badge--solid {
-  border-color: #fff;
-  background: #fff;
-  color: #000;
-  font-weight: 700;
+  border-color: transparent;
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
 }
 
 .project-badge--live::before {
@@ -200,13 +194,43 @@
   object-position: top left;
 }
 
+/* Phone screenshots sit in a device frame instead of being cropped edge to edge. */
+.project-cover[data-phone] {
+  position: relative;
+  background: #1f4d3a;
+}
+
+.project-cover[data-phone] > img:first-child {
+  position: absolute;
+  top: 9%;
+  left: 8%;
+  width: 46%;
+  height: auto;
+  border: 4px solid #0b1220;
+  border-radius: 1.1rem;
+}
+
+.project-cover .project-cover-mascot {
+  position: absolute;
+  right: 5%;
+  bottom: 12%;
+  width: 36%;
+  height: auto;
+}
+
+.project-link-mascot {
+  width: 1.9rem;
+  height: auto;
+  margin-left: -0.2rem;
+}
+
 .project-card h3 {
   margin: 0;
-  font-family: var(--project-mono);
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-size: 1.35rem;
+  font-weight: 700;
   letter-spacing: -0.01em;
-  line-height: 1.35;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
 .project-card-summary,
@@ -219,7 +243,8 @@
   display: -webkit-box;
   margin: 0.45rem 0 0;
   overflow: hidden;
-  font-size: 0.85rem;
+  font-size: 0.975rem;
+  line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
@@ -238,8 +263,7 @@
   border: 1px solid var(--project-border);
   border-radius: 0.4rem;
   color: var(--color-gray-300, #d1d5dc);
-  font-family: var(--project-mono);
-  font-size: 0.7rem;
+  font-size: 0.85rem;
 }
 
 .project-tags--compact {
@@ -256,16 +280,16 @@
 
 .project-link {
   display: inline-flex;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   align-items: center;
   gap: 0.35rem;
   padding: 0 0.85rem;
   border: 1px solid rgb(255 255 255 / 22%);
   border-radius: 0.55rem;
-  background: #000;
+  background: var(--project-background);
   color: #fff;
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   font-weight: 600;
   transition: border-color 0.2s, background-color 0.2s, color 0.2s;
 }
@@ -313,9 +337,8 @@
 .project-counter {
   margin: 0;
   color: var(--project-muted);
-  font-family: var(--project-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .project-counter strong {
@@ -405,10 +428,15 @@
   object-fit: contain;
 }
 
+.project-gallery-image[data-phone] img {
+  max-height: 48dvh;
+  padding-block: 0.75rem;
+}
+
 .project-gallery-image figcaption,
 .project-gallery-controls {
   color: var(--project-muted);
-  font-size: 0.8rem;
+  font-size: 0.95rem;
 }
 
 .project-gallery-caption {
